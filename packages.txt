@@ -1,3 +1,1 @@
-# System packages for Streamlit Cloud deployment
-# Currently no additional system packages are needed
-# This file is kept for future reference
+
