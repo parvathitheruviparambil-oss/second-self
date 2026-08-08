@@ -52,5 +52,8 @@ embeddings/*.npy
 embeddings/*.json
 graph.json
 
+# Static files (development artifacts)
+static/*.html
+
 # Streamlit secrets
 .streamlit/secrets.toml
