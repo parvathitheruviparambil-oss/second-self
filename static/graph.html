@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondSelf Knowledge Graph</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style type="text/css">
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a2e;
+            color: #eee;
+        }
+        
+        #header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        #header h1 {
+            margin: 0;
+            font-size: 2em;
+            font-weight: 300;
+        }
+        
+        #header p {
+            margin: 10px 0 0 0;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        
+        #graph-container {
+            width: 100%;
+            height: calc(100vh - 120px);
+            position: relative;
+        }
+        
+        #mynetwork {
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a2e;
+        }
+        
+        #tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            pointer-events: none;
+            max-width: 300px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        #tooltip h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1em;
+            color: #fff;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 6px;
+        }
+        
+        #tooltip .category {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+        
+        #tooltip .summary {
+            font-size: 0.9em;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            color: #ddd;
+        }
+        
+        #tooltip .preview {
+            font-size: 0.85em;
+            color: #aaa;
+            font-style: italic;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+        
+        #tooltip .tags {
+            margin-top: 8px;
+            font-size: 0.8em;
+        }
+        
+        #tooltip .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+        
+        #legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        #legend h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.9em;
+            color: #fff;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+            font-size: 0.85em;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 8px;
+            z-index: 100;
+            font-size: 0.85em;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>🧠 SecondSelf Knowledge Graph</h1>
+        <p>Interactive visualization of your personal knowledge base</p>
+        <p id="demo-warning" style="display: none; color: #ff9800; font-size: 0.85em; margin-top: 5px;">⚠️ Demo Mode - Using sample data. Run build_graph.py to generate your real graph.</p>
+    </div>
+    
+    <div id="graph-container">
+        <div id="loading">
+            <div class="spinner"></div>
+            <p>Loading graph data...</p>
+        </div>
+        <div id="mynetwork"></div>
+        <div id="tooltip"></div>
+        <div id="stats"></div>
+        <div id="legend">
+            <h4>PARA Categories</h4>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #4A90D9;"></div>
+                <span>Projects</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #50C878;"></div>
+                <span>Areas</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #F5A623;"></div>
+                <span>Resources</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #9B9B9B;"></div>
+                <span>Archives</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        // PARA color mapping
+        const PARA_COLORS = {
+            'projects': '#4A90D9',
+            'areas': '#50C878',
+            'resources': '#F5A623',
+            'archives': '#9B9B9B',
+            'uncategorized': '#E74C3C'
+        };
+
+        // Try to load graph data from file, fall back to sample data
+        let graphPromise;
+        let usingSampleData = false;
+        
+        // Check if we're running from a server (not file:// protocol)
+        if (window.location.protocol !== 'file:') {
+            graphPromise = fetch('../graph.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Could not load graph.json');
+                    }
+                    return response.json();
+                })
+                .catch(error => {
+                    console.warn('Failed to load graph.json, using sample data:', error);
+                    usingSampleData = true;
+                    return getSampleGraphData();
+                });
+        } else {
+            // Running from file://, use sample data
+            usingSampleData = true;
+            graphPromise = Promise.resolve(getSampleGraphData());
+        }
+        
+        // Sample data for standalone/demo mode
+        function getSampleGraphData() {
+            return {
+                "metadata": {
+                    "node_count": 10,
+                    "edge_count": 8,
+                    "generated_at": new Date().toISOString()
+                },
+                "nodes": [
+                    {"id": "projects/secondself", "label": "SecondSelf", "para_category": "projects", "tags": ["knowledge", "graph"], "summary": "Personal knowledge management system", "content_preview": "SecondSelf is a personal knowledge management system", "full_path": "wiki/projects/secondself.md"},
+                    {"id": "areas/productivity", "label": "Productivity", "para_category": "areas", "tags": ["self-improvement"], "summary": "Productivity techniques and tools", "content_preview": "Methods to improve personal productivity", "full_path": "wiki/areas/productivity.md"},
+                    {"id": "resources/para-method", "label": "PARA Method", "para_category": "resources", "tags": ["organization"], "summary": "Projects, Areas, Resources, Archives", "content_preview": "PARA method for organizing knowledge", "full_path": "wiki/resources/para-method.md"},
+                    {"id": "resources/rag-systems", "label": "RAG Systems", "para_category": "resources", "tags": ["AI", "retrieval"], "summary": "Retrieval Augmented Generation", "content_preview": "Introduction to RAG systems", "full_path": "wiki/resources/rag-systems.md"},
+                    {"id": "archives/old-notes", "label": "Old Notes", "para_category": "archives", "tags": [], "summary": "Archived notes from 2023", "content_preview": "Old notes for reference", "full_path": "wiki/archives/old-notes.md"},
+                    {"id": "projects/learning-ml", "label": "Learning ML", "para_category": "projects", "tags": ["machine learning"], "summary": "Machine learning study project", "content_preview": "Studying machine learning concepts", "full_path": "wiki/projects/learning-ml.md"},
+                    {"id": "areas/health", "label": "Health", "para_category": "areas", "tags": ["wellness"], "summary": "Health and wellness tracking", "content_preview": "Health tracking and wellness", "full_path": "wiki/areas/health.md"},
+                    {"id": "resources/python", "label": "Python", "para_category": "resources", "tags": ["programming"], "summary": "Python programming resources", "content_preview": "Python tutorials and resources", "full_path": "wiki/resources/python.md"},
+                    {"id": "projects/build-self-organizing-knowledge-brain", "label": "Build Self Organizing Knowledge Brain", "para_category": "projects", "tags": null, "summary": "Create a system to automatically classify and link notes using the PARA method", "content_preview": "I want to build a self-organizing knowledge brain that can automatically classify and link my notes using PARA method and embeddings", "full_path": "wiki/projects/build-self-organizing-knowledge-brain.md"},
+                    {"id": "resources/force-directed-layouts-for-graph-visualization", "label": "Force Directed Layouts For Graph Visualization", "para_category": "resources", "tags": ["graph visualization", "force-directed layouts"], "summary": "Force-directed layouts are suitable for visualizing graphs.", "content_preview": "Force-directed layouts are good for graph visualization", "full_path": "wiki/resources/force-directed-layouts-for-graph-visualization.md"}
+                ],
+                "edges": [
+                    {"source": "projects/secondself", "target": "resources/para-method", "weight": 0.9, "type": "semantic_similarity"},
+                    {"source": "projects/secondself", "target": "resources/rag-systems", "weight": 0.8, "type": "semantic_similarity"},
+                    {"source": "projects/secondself", "target": "projects/build-self-organizing-knowledge-brain", "weight": 0.95, "type": "semantic_similarity"},
+                    {"source": "projects/secondself", "target": "resources/force-directed-layouts-for-graph-visualization", "weight": 0.7, "type": "semantic_similarity"},
+                    {"source": "areas/productivity", "target": "resources/para-method", "weight": 0.6, "type": "semantic_similarity"},
+                    {"source": "projects/learning-ml", "target": "resources/rag-systems", "weight": 0.85, "type": "semantic_similarity"},
+                    {"source": "projects/learning-ml", "target": "resources/python", "weight": 0.75, "type": "semantic_similarity"},
+                    {"source": "areas/health", "target": "areas/productivity", "weight": 0.5, "type": "semantic_similarity"}
+                ]
+            };
+        }
+        
+        // Load and render graph
+        graphPromise
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                // Show demo warning if using sample data
+                if (usingSampleData) {
+                    document.getElementById('demo-warning').style.display = 'block';
+                }
+                
+                // Update stats
+                document.getElementById('stats').innerHTML = `
+                    <strong>Graph Stats</strong><br>
+                    Nodes: ${data.metadata.node_count}<br>
+                    Edges: ${data.metadata.edge_count}<br>
+                    Generated: ${new Date(data.metadata.generated_at).toLocaleDateString()}
+                `;
+                
+                // Calculate node degrees
+                const nodeDegrees = {};
+                data.edges.forEach(edge => {
+                    nodeDegrees[edge.source] = (nodeDegrees[edge.source] || 0) + 1;
+                    nodeDegrees[edge.target] = (nodeDegrees[edge.target] || 0) + 1;
+                });
+                
+                // Find max degree for scaling
+                const maxDegree = Math.max(...Object.values(nodeDegrees), 1);
+                
+                // Transform nodes for vis-network
+                const visNodes = data.nodes.map(node => {
+                    const degree = nodeDegrees[node.id] || 0;
+                    const size = 15 + (degree / maxDegree) * 25; // Scale between 15-40
+                    
+                    return {
+                        id: node.id,
+                        label: node.label,
+                        title: node.summary || node.content_preview,
+                        color: {
+                            background: PARA_COLORS[node.para_category] || PARA_COLORS['uncategorized'],
+                            border: PARA_COLORS[node.para_category] || PARA_COLORS['uncategorized'],
+                            highlight: {
+                                background: PARA_COLORS[node.para_category] || PARA_COLORS['uncategorized'],
+                                border: '#fff'
+                            }
+                        },
+                        size: size,
+                        font: {
+                            size: 14,
+                            color: '#fff',
+                            face: 'Segoe UI'
+                        },
+                        borderWidth: 2,
+                        shadow: {
+                            enabled: true,
+                            color: 'rgba(0,0,0,0.3)',
+                            size: 10,
+                            x: 0,
+                            y: 0
+                        },
+                        // Store additional data for tooltip
+                        data: node,
+                        degree: degree
+                    };
+                });
+                
+                // Transform edges for vis-network
+                const visEdges = data.edges.map(edge => {
+                    const weight = edge.weight || 0.5;
+                    const width = 1 + weight * 4; // Scale between 1-5
+                    
+                    return {
+                        from: edge.source,
+                        to: edge.target,
+                        width: width,
+                        color: {
+                            color: '#888',
+                            highlight: '#667eea',
+                            hover: '#764ba2'
+                        },
+                        smooth: {
+                            type: 'continuous',
+                            forceDirection: 'none',
+                            roundness: 0.5
+                        },
+                        physics: true
+                    };
+                });
+                
+                // Create network
+                const container = document.getElementById('mynetwork');
+                const networkData = {
+                    nodes: new vis.DataSet(visNodes),
+                    edges: new vis.DataSet(visEdges)
+                };
+                
+                const options = {
+                    physics: {
+                        enabled: true,
+                        stabilization: {
+                            enabled: true,
+                            iterations: 1000,
+                            updateInterval: 50,
+                            fit: true
+                        },
+                        barnesHut: {
+                            gravitationalConstant: -8000,
+                            centralGravity: 0.3,
+                            springLength: 95,
+                            springConstant: 0.04,
+                            damping: 0.09,
+                            avoidOverlap: 0.5
+                        },
+                        maxVelocity: 50,
+                        solver: 'barnesHut',
+                        timestep: 0.5,
+                        adaptiveTimestep: true
+                    },
+                    interaction: {
+                        hover: true,
+                        tooltipDelay: 200,
+                        zoomView: true,
+                        dragView: true,
+                        navigationButtons: true
+                    },
+                    nodes: {
+                        shape: 'dot',
+                        scaling: {
+                            min: 15,
+                            max: 40
+                        }
+                    },
+                    edges: {
+                        arrows: {
+                            to: {
+                                enabled: false,
+                                scaleFactor: 1,
+                                type: 'arrow'
+                            }
+                        }
+                    }
+                };
+                
+                const network = new vis.Network(container, networkData, options);
+                
+                // Custom tooltip handling
+                const tooltip = document.getElementById('tooltip');
+                
+                network.on('hoverNode', function(params) {
+                    const nodeId = params.node;
+                    const node = visNodes.find(n => n.id === nodeId);
+                    
+                    if (node && node.data) {
+                        const data = node.data;
+                        const categoryColor = PARA_COLORS[data.para_category] || PARA_COLORS['uncategorized'];
+                        
+                        let tagsHtml = '';
+                        if (data.tags && Array.isArray(data.tags) && data.tags.length > 0) {
+                            tagsHtml = '<div class="tags">' + 
+                                data.tags.map(tag => `<span class="tag">${tag}</span>`).join('') + 
+                                '</div>';
+                        }
+                        
+                        tooltip.innerHTML = `
+                            <h3>${data.label}</h3>
+                            <span class="category" style="background: ${categoryColor}">${data.para_category}</span>
+                            <div class="summary">${data.summary || 'No summary available'}</div>
+                            <div class="preview">${data.content_preview.substring(0, 150)}${data.content_preview.length > 150 ? '...' : ''}</div>
+                            ${tagsHtml}
+                        `;
+                        
+                        tooltip.style.display = 'block';
+                        tooltip.style.left = (params.pointer.canvas.x + 20) + 'px';
+                        tooltip.style.top = (params.pointer.canvas.y + 20) + 'px';
+                    }
+                });
+                
+                network.on('blurNode', function() {
+                    tooltip.style.display = 'none';
+                });
+                
+                network.on('dragStart', function(params) {
+                    tooltip.style.display = 'none';
+                });
+                
+                // Add pulse animation for high-degree nodes
+                function animateNodes() {
+                    const allNodes = network.body.data.nodes.get();
+                    const time = Date.now() * 0.001;
+                    
+                    allNodes.forEach(node => {
+                        if (node.degree > 2) { // High-degree nodes
+                            const pulse = Math.sin(time * 2) * 0.1 + 1; // Subtle pulse
+                            const baseSize = 15 + (node.degree / maxDegree) * 25;
+                            network.body.data.nodes.update({
+                                id: node.id,
+                                size: baseSize * pulse
+                            });
+                        }
+                    });
+                    
+                    requestAnimationFrame(animateNodes);
+                }
+                
+                // Start animation after stabilization
+                network.on('stabilizationIterationsDone', function() {
+                    setTimeout(() => {
+                        animateNodes();
+                    }, 1000);
+                });
+                
+                // Fit graph to view
+                network.fit({
+                    animation: {
+                        duration: 1000,
+                        easingFunction: 'easeInOutQuad'
+                    }
+                });
+                
+            });
+    </script>
+</body>
+</html>

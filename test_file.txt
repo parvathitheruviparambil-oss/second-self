@@ -1,0 +1,2 @@
+This is a test file for Phase 1 implementation.
+It contains some sample text to test file capture functionality.

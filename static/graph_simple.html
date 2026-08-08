@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondSelf Knowledge Graph - Simple</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style type="text/css">
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a2e;
+            color: #eee;
+        }
+        
+        #header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        #header h1 {
+            margin: 0;
+            font-size: 2em;
+            font-weight: 300;
+        }
+        
+        #graph-container {
+            width: 100%;
+            height: calc(100vh - 100px);
+            position: relative;
+        }
+        
+        #mynetwork {
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a2e;
+        }
+        
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 8px;
+            z-index: 100;
+            font-size: 0.85em;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>🧠 SecondSelf Knowledge Graph</h1>
+    </div>
+    
+    <div id="graph-container">
+        <div id="mynetwork"></div>
+        <div id="stats"></div>
+    </div>
+
+    <script type="text/javascript">
+        // PARA color mapping
+        const PARA_COLORS = {
+            'projects': '#4A90D9',
+            'areas': '#50C878',
+            'resources': '#F5A623',
+            'archives': '#9B9B9B',
+            'uncategorized': '#E74C3C'
+        };
+
+        // Sample graph data from your existing graph
+        const graphData = {"metadata": {"node_count": 19, "edge_count": 10, "generated_at": "2026-08-06T12:14:19.309916"}, "nodes": [{"id": "areas/learning-vector-databases-and-rag-systems", "label": "Learning Vector Databases And Rag Systems", "para_category": "areas", "tags": null, "summary": "Explore and learn about vector databases and their applications in RAG systems.", "content_preview": "I need to learn more about vector databases and their applications in RAG systems\n\n## Related\n- [[resources/rag-systems-overview.md]] (similarity: 0.22)", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\areas\\learning-vector-databases-and-rag-systems.md"}, {"id": "projects/build-self-organizing-knowledge-brain", "label": "Build Self Organizing Knowledge Brain", "para_category": "projects", "tags": null, "summary": "Create a system to automatically classify and link notes using the PARA method", "content_preview": "I want to build a self-organizing knowledge brain that can automatically classify and link my notes using PARA method and embeddings\n\n## Related\n- [[resources/para-method-overview.md]] (similarity: 0.", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\build-self-organizing-knowledge-brain.md"}, {"id": "projects/explore-embedding-models", "label": "Explore Embedding Models", "para_category": "projects", "tags": ["BERT", "sentence-transformers", "NLP"], "summary": "Research and compare different embedding models for potential use.", "content_preview": "I should explore different embedding models like BERT and sentence-transformers", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\explore-embedding-models.md"}, {"id": "projects/parvathi-s-second-self-project", "label": "Parvathi S Second Self Project", "para_category": "projects", "tags": null, "summary": "Parvathi is working on her second self project with the help of Masai live", "content_preview": "hi,there!!. It's parvathi creating her second self project with the help of masai live sessions :)\n\n## Related\n- [[resources/second-self-github-repository.md]] (similarity: 0.43)\n- [[resources/github-", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\parvathi-s-second-self-project.md"}, {"id": "projects/phase-1-acceptance-criteria-review", "label": "Phase 1 Acceptance Criteria Review", "para_category": "projects", "tags": null, "summary": "Review implementation plan to ensure Phase 1 acceptance criteria are met", "content_preview": "Remember to review the implementation plan and ensure all Phase 1 acceptance criteria are met before proceeding to Phase 2\n\n## Related\n- [[projects/phase-1-implementation.md]] (similarity: 0.13)", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\phase-1-acceptance-criteria-review.md"}, {"id": "projects/phase-1-implementation", "label": "Phase 1 Implementation", "para_category": "projects", "tags": null, "summary": "Test note for phase 1 implementation", "content_preview": "test note for phase1 implementation\n\n## Related\n- [[resources/test-file-for-phase-1-implementation.md]] (similarity: 0.48)\n- [[projects/phase-1-acceptance-criteria-review.md]] (similarity: 0.13)", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\phase-1-implementation.md"}, {"id": "projects/secondself-project-ideas", "label": "Secondself Project Ideas", "para_category": "projects", "tags": ["SecondSelf", "project ideas", "feature development"], "summary": "List of potential project ideas for enhancing the SecondSelf platform with new features and capabilities", "content_preview": "Project Ideas for SecondSelf:\n\n1. Add voice note capture capability\n2. Implement mobile app for on-the-go capturing\n3. Add OCR for image-based notes\n4. Create browser extension for quick link saving\n5", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\secondself-project-ideas.md"}, {"id": "projects/set-up-groq-api-key-for-phase-2", "label": "Set Up Groq Api Key For Phase 2", "para_category": "projects", "tags": ["Groq API", "Phase 2", "classification system"], "summary": "Set up Groq API key for implementation of the classification system in Phase 2", "content_preview": "Need to set up Groq API key for Phase 2 when implementing the classification system", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\projects\\set-up-groq-api-key-for-phase-2.md"}, {"id": "resources/example-domain-information", "label": "Example Domain Information", "para_category": "resources", "tags": ["documentation", "example"], "summary": "Information about the example domain for use in documentation examples.", "content_preview": "# Example Domain\n\nSource: https://example.com\n\nThis domain is for use in documentation examples without needing permission. Avoid use in operations.", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\resources\\example-domain-information.md"}, {"id": "resources/force-directed-layouts-for-graph-visualization", "label": "Force Directed Layouts For Graph Visualization", "para_category": "resources", "tags": ["graph visualization", "force-directed layouts"], "summary": "Force-directed layouts are suitable for visualizing graphs.", "content_preview": "Force-directed layouts are good for graph visualization", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\resources\\force-directed-layouts-for-graph-visualization.md"}, {"id": "resources/github-overview", "label": "Github Overview", "para_category": "resources", "tags": null, "summary": "GitHub is a web-based platform for version control and collaboration.", "content_preview": "GitHub is a web-based platform for version control and collaboration. It's used for software development and version control using Git.", "full_path": "C:\\Users\\SREE LAKSHMI\\Desktop\\second-self\\wiki\\resources\\github-overview.md"}], "edges": []};
+        
+        // Update stats
+        document.getElementById('stats').innerHTML = `
+            <strong>Graph Stats</strong><br>
+            Nodes: ${graphData.metadata.node_count}<br>
+            Edges: ${graphData.metadata.edge_count}<br>
+            Generated: ${new Date(graphData.metadata.generated_at).toLocaleDateString()}
+        `;
+        
+        // Transform nodes for vis-network
+        const visNodes = graphData.nodes.map((node, index) => {
+            return {
+                id: node.id,
+                label: node.label,
+                title: node.summary || node.content_preview,
+                color: {
+                    background: PARA_COLORS[node.para_category] || PARA_COLORS['uncategorized'],
+                    border: PARA_COLORS[node.para_category] || PARA_COLORS['uncategorized'],
+                    highlight: {
+                        background: PARA_COLORS[node.para_category] || PARA_COLORS['uncategorized'],
+                        border: '#fff'
+                    }
+                },
+                size: 25,
+                font: {
+                    size: 14,
+                    color: '#fff',
+                    face: 'Segoe UI'
+                },
+                borderWidth: 2,
+                x: Math.cos(index * 0.5) * 200, // Initial circular layout
+                y: Math.sin(index * 0.5) * 200
+            };
+        });
+        
+        // Transform edges for vis-network
+        const visEdges = graphData.edges.map(edge => {
+            return {
+                from: edge.source,
+                to: edge.target,
+                width: 2,
+                color: {
+                    color: '#888',
+                    highlight: '#667eea'
+                }
+            };
+        });
+        
+        // Create network
+        const container = document.getElementById('mynetwork');
+        const networkData = {
+            nodes: new vis.DataSet(visNodes),
+            edges: new vis.DataSet(visEdges)
+        };
+        
+        const options = {
+            physics: {
+                enabled: false // Disable physics for predictable positioning
+            },
+            interaction: {
+                hover: true,
+                zoomView: true,
+                dragView: true,
+                dragNodes: true
+            },
+            nodes: {
+                shape: 'dot'
+            },
+            edges: {
+                arrows: {
+                    to: {
+                        enabled: false
+                    }
+                }
+            }
+        };
+        
+        const network = new vis.Network(container, networkData, options);
+        
+        // Fit the network to show all nodes
+        network.fit();
+        
+        console.log('Graph loaded with', visNodes.length, 'nodes and', visEdges.length, 'edges');
+    </script>
+</body>
+</html>
