@@ -90,6 +90,14 @@ def render_ask_your_brain_tab():
     
     # Import ask module here to avoid issues with streamlit caching
     from ask import ask
+    from config import EMBEDDINGS_DIR
+    
+    # Check if embeddings index exists
+    embeddings_index_path = EMBEDDINGS_DIR / "index.json"
+    if not embeddings_index_path.exists():
+        st.warning("⚠️ Embeddings index not found. The 'Ask Your Brain' feature requires embeddings to work.")
+        st.info("💡 Please run the 'Link' button in the Processing Pipeline section to create embeddings first.")
+        st.markdown("---")
     
     st.write("Ask a question about your notes and get answers with source citations.")
     
@@ -127,7 +135,12 @@ def render_ask_your_brain_tab():
                 st.caption(f"Answer generated using: {result['model']}")
                 
             except Exception as e:
-                st.error(f"Error processing your question: {e}")
+                error_msg = str(e)
+                if "Embeddings index not found" in error_msg:
+                    st.error("❌ Embeddings index not found. Please run the 'Link' button in the Processing Pipeline section first to create embeddings.")
+                    st.info("💡 The embeddings index is required for the 'Ask Your Brain' feature to work. Click 'Link' below to generate it.")
+                else:
+                    st.error(f"Error processing your question: {e}")
 
 
 def run_classify():
@@ -170,7 +183,8 @@ def run_link():
                 st.success("Embeddings and links created!")
                 return True
             else:
-                st.error(f"Link creation failed: {result.stderr}")
+                error_output = result.stderr if result.stderr else result.stdout
+                st.error(f"Link creation failed: {error_output}")
                 return False
     except subprocess.TimeoutExpired:
         st.error("Link creation timed out")
@@ -385,19 +399,22 @@ def render_sidebar():
                                 st.success(f"Note saved! ID: {capture_id[:8]}")
                                 # Auto-process through pipeline
                                 with st.spinner("Processing note and updating graph..."):
+                                    st.info("Step 1/3: Classifying note...")
                                     classify_success = run_classify()
                                     if classify_success:
+                                        st.info("Step 2/3: Creating embeddings and links...")
                                         link_success = run_link()
                                         if link_success:
+                                            st.info("Step 3/3: Updating graph...")
                                             refresh_graph()
                                             st.success("✅ Note processed and graph updated!")
                                             st.rerun()
                                         else:
-                                            st.warning("⚠️ Note saved but linking failed. Try 'Full Refresh'.")
+                                            st.error("❌ Note saved but linking failed. The embeddings index may be missing. Try running 'Full Refresh' in the Processing Pipeline section.")
                                     else:
-                                        st.warning("⚠️ Note saved but classification failed. Try 'Full Refresh'.")
+                                        st.error("❌ Note saved but classification failed. Check if GROQ_API_KEY is configured correctly.")
                         except Exception as e:
-                            st.error(f"Error processing note: {e}")
+                            st.error(f"❌ Error processing note: {e}")
             
             with col2:
                 if st.button("📋 Clear", key="clear_note"):
@@ -417,19 +434,22 @@ def render_sidebar():
                             st.success(f"URL saved! ID: {capture_id[:8]}")
                             # Auto-process through pipeline
                             with st.spinner("Processing URL and updating graph..."):
+                                st.info("Step 1/3: Classifying URL content...")
                                 classify_success = run_classify()
                                 if classify_success:
+                                    st.info("Step 2/3: Creating embeddings and links...")
                                     link_success = run_link()
                                     if link_success:
+                                        st.info("Step 3/3: Updating graph...")
                                         refresh_graph()
                                         st.success("✅ URL processed and graph updated!")
                                         st.rerun()
                                     else:
-                                        st.warning("⚠️ URL saved but linking failed. Try 'Full Refresh'.")
+                                        st.error("❌ URL saved but linking failed. The embeddings index may be missing. Try running 'Full Refresh' in the Processing Pipeline section.")
                                 else:
-                                    st.warning("⚠️ URL saved but classification failed. Try 'Full Refresh'.")
+                                    st.error("❌ URL saved but classification failed. Check if GROQ_API_KEY is configured correctly.")
                     except Exception as e:
-                        st.error(f"Error processing URL: {e}")
+                        st.error(f"❌ Error processing URL: {e}")
                 else:
                     st.warning("Please enter a URL")
         
@@ -492,11 +512,20 @@ def render_sidebar():
         
         if st.button("🔄 Full Refresh", key="full_refresh"):
             with st.spinner("Running full pipeline..."):
+                st.info("Step 1/3: Classifying all notes...")
                 classify_success = run_classify()
                 if classify_success:
+                    st.info("Step 2/3: Creating embeddings and links...")
                     link_success = run_link()
                     if link_success:
+                        st.info("Step 3/3: Updating graph...")
                         refresh_graph()
+                        st.success("✅ Full refresh complete!")
+                        st.rerun()
+                    else:
+                        st.error("❌ Full refresh failed at linking step. Try running 'Link' separately for more details.")
+                else:
+                    st.error("❌ Full refresh failed at classification step. Check if GROQ_API_KEY is configured correctly.")
         
         st.divider()
         
