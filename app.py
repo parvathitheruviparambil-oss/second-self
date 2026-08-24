@@ -68,8 +68,31 @@ def render_knowledge_graph_tab():
     """Render the Knowledge Graph tab."""
     st.header("Knowledge Graph")
     
+    # Load graph stats first
+    stats = load_graph_stats()
+    
+    # Show stats
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric("Nodes", stats["node_count"])
+    with col2:
+        st.metric("Edges", stats["edge_count"])
+    
+    # Check if there's any data
+    if stats["node_count"] == 0:
+        st.warning("⚠️ No data found in your knowledge graph.")
+        st.info("🧠 Getting Started:")
+        st.markdown("""
+        1. **Add your first note** - Go to the "Add New Note" section below
+        2. **Process it** - Click "Save & Process" to classify and link your note
+        3. **Build the graph** - The graph will automatically update after processing
+        
+        Your knowledge graph will grow as you add more notes!
+        """)
+        return
+    
     if not GRAPH_PATH.exists():
-        st.warning("Graph data not found. Please run the full pipeline first.")
+        st.warning("⚠️ Graph file not found. Try clicking 'Full Refresh' in the Processing Pipeline section to rebuild the graph.")
         return
     
     # Import build_graph module to use render_graph_html function
@@ -81,7 +104,7 @@ def render_knowledge_graph_tab():
         st.components.v1.html(graph_html, height=600)
     except Exception as e:
         st.error(f"Error rendering graph: {e}")
-        st.info("Try clicking 'Full Refresh' in the sidebar to rebuild the graph.")
+        st.info("Try clicking 'Full Refresh' in the Processing Pipeline section to rebuild the graph.")
 
 
 def render_ask_your_brain_tab():
@@ -96,8 +119,15 @@ def render_ask_your_brain_tab():
     embeddings_index_path = EMBEDDINGS_DIR / "index.json"
     if not embeddings_index_path.exists():
         st.warning("⚠️ Embeddings index not found. The 'Ask Your Brain' feature requires embeddings to work.")
-        st.info("💡 Please run the 'Link' button in the Processing Pipeline section to create embeddings first.")
+        st.info("💡 Getting Started:")
+        st.markdown("""
+        1. **Add notes** - Go to the "Add New Note" section to capture your thoughts
+        2. **Process them** - Use "Save & Process" to classify and link your notes
+        3. **Create embeddings** - Click the "Link" button in the Processing Pipeline section
+        4. **Ask questions** - Once embeddings are created, you can ask questions about your notes
+        """)
         st.markdown("---")
+        return
     
     st.write("Ask a question about your notes and get answers with source citations.")
     
@@ -360,6 +390,17 @@ def render_sidebar():
     """Render the sidebar with stats and controls."""
     with st.sidebar:
         st.title("🧠 SecondSelf")
+        
+        # Quick Start Guide for new users
+        stats = load_graph_stats()
+        if stats["node_count"] == 0:
+            st.info("🚀 **Quick Start:**")
+            st.markdown("""
+            1. Add your first note below
+            2. Click "Save & Process" 
+            3. Watch your knowledge graph grow!
+            """)
+            st.markdown("---")
         
         # Health Status
         with st.expander("🏥 System Health", expanded=False):

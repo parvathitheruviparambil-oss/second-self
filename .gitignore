@@ -47,7 +47,11 @@ raw/*.txt
 raw/*.md
 raw/*.pdf
 raw/*.url
+# Exclude all wiki notes except examples
 wiki/**/*.md
+!wiki/projects/example-project.md
+!wiki/areas/example-area.md
+!wiki/resources/example-resource.md
 embeddings/*.npy
 embeddings/*.json
 graph.json
