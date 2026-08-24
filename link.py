@@ -246,9 +246,16 @@ def link_all(threshold: float = LINK_THRESHOLD, max_links: int = 5):
     notes = load_all_wiki_notes()
     print(f"Found {len(notes)} wiki notes")
     
-    if len(notes) < 2:
-        print("Need at least 2 notes to create links")
+    if len(notes) < 1:
+        print("No wiki notes found. Run classify.py first to create wiki notes from raw captures.")
         return
+    
+    if len(notes) < 2:
+        print("Only 1 note found. Need at least 2 notes to create links.")
+        # Still create the embeddings index with the single note
+        print("Creating embeddings index with single note...")
+    else:
+        print("Processing multiple notes for linking...")
     
     # Ensure embeddings directory exists
     EMBEDDINGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -288,7 +295,8 @@ def link_all(threshold: float = LINK_THRESHOLD, max_links: int = 5):
         else:
             print("  No related notes found above threshold")
     
-    # Update embeddings index
+    # Always update embeddings index, even if no links were created
+    print("Updating embeddings index...")
     index = {
         "note_ids": [note['id'] for note in notes],
         "updated_at": str(Path(__file__).stat().st_mtime),
@@ -299,6 +307,7 @@ def link_all(threshold: float = LINK_THRESHOLD, max_links: int = 5):
     print(f"\nLinking complete!")
     print(f"Total links created: {links_created}")
     print(f"Embeddings index saved to: {get_embeddings_index_path()}")
+    print(f"Total notes in index: {len(index['note_ids'])}")
 
 
 if __name__ == "__main__":
