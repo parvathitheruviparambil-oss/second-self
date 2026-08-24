@@ -398,6 +398,42 @@ def render_sidebar():
                                         st.warning("⚠️ Note saved but classification failed. Try 'Full Refresh'.")
                         except Exception as e:
                             st.error(f"Error processing note: {e}")
+            
+            with col2:
+                if st.button("📋 Clear", key="clear_note"):
+                    st.rerun()
+        
+        else:  # URL capture
+            url_text = st.text_input(
+                "Enter URL:",
+                placeholder="https://example.com"
+            )
+            
+            if st.button("🔗 Save & Process", key="save_url"):
+                if url_text.strip():
+                    try:
+                        capture_id = capture_url_from_ui(url_text)
+                        if capture_id:
+                            st.success(f"URL saved! ID: {capture_id[:8]}")
+                            # Auto-process through pipeline
+                            with st.spinner("Processing URL and updating graph..."):
+                                classify_success = run_classify()
+                                if classify_success:
+                                    link_success = run_link()
+                                    if link_success:
+                                        refresh_graph()
+                                        st.success("✅ URL processed and graph updated!")
+                                        st.rerun()
+                                    else:
+                                        st.warning("⚠️ URL saved but linking failed. Try 'Full Refresh'.")
+                                else:
+                                    st.warning("⚠️ URL saved but classification failed. Try 'Full Refresh'.")
+                    except Exception as e:
+                        st.error(f"Error processing URL: {e}")
+                else:
+                    st.warning("Please enter a URL")
+        
+        st.divider()
         
         # Data Management Section
         st.subheader("💾 Data Management")
@@ -439,40 +475,6 @@ def render_sidebar():
                             st.rerun()
                     else:
                         st.error(message)
-            
-            with col2:
-                if st.button("📋 Clear", key="clear_note"):
-                    st.rerun()
-        
-        else:  # URL capture
-            url_text = st.text_input(
-                "Enter URL:",
-                placeholder="https://example.com"
-            )
-            
-            if st.button("🔗 Save & Process", key="save_url"):
-                if url_text.strip():
-                    try:
-                        capture_id = capture_url_from_ui(url_text)
-                        if capture_id:
-                            st.success(f"URL saved! ID: {capture_id[:8]}")
-                            # Auto-process through pipeline
-                            with st.spinner("Processing URL and updating graph..."):
-                                classify_success = run_classify()
-                                if classify_success:
-                                    link_success = run_link()
-                                    if link_success:
-                                        refresh_graph()
-                                        st.success("✅ URL processed and graph updated!")
-                                        st.rerun()
-                                    else:
-                                        st.warning("⚠️ URL saved but linking failed. Try 'Full Refresh'.")
-                                else:
-                                    st.warning("⚠️ URL saved but classification failed. Try 'Full Refresh'.")
-                    except Exception as e:
-                        st.error(f"Error processing URL: {e}")
-                else:
-                    st.warning("Please enter a URL")
         
         st.divider()
         
